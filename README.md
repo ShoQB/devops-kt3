@@ -119,3 +119,57 @@ docker rm -f devops-kt3
 - обязательные status checks: `lint` и `test`;
 - ветка должна быть актуальной относительно `main` (`Require branches to be up to date`);
 - force push и удаление ветки запрещены.
+
+## Результаты проверки
+
+### 1. PR `feature/kt3` → `develop`
+
+- PR: <https://github.com/ShoQB/devops-kt3/pull/1>
+- Запуск: <https://github.com/ShoQB/devops-kt3/actions/runs/51228889932> (`pull_request`)
+- Результат: `lint` — успешно (17 с), `test` — успешно (33 с), `build-and-push` — пропущен.
+
+![PR #1: checks](screenshots/01-pr1-checks.png)
+
+![PR #1: Actions run](screenshots/02-pr1-run.png)
+
+После merge в `develop` push также запустил `lint` и `test` (успешно), `build-and-push` пропущен: [run 51229402167](https://github.com/ShoQB/devops-kt3/actions/runs/51229402167).
+
+### 2. PR `develop` → `main` и публикация образа
+
+- PR: <https://github.com/ShoQB/devops-kt3/pull/2>
+- PR-запуск: <https://github.com/ShoQB/devops-kt3/actions/runs/51229468154> — `lint` и `test` успешно, `build-and-push` пропущен.
+- Push в `main` после merge (`de3d2d9776ef29172be1ab27838b32c14f9b6025`): <https://github.com/ShoQB/devops-kt3/actions/runs/51229686440>
+- Результат: `lint` — 13 с, `test` — 37 с, `build-and-push` — 1 мин 20 с, все job успешны.
+
+![PR #2: checks](screenshots/03-pr2-checks.png)
+
+![Push в main: все три job успешны](screenshots/04-main-push-success.png)
+
+Опубликованный образ: <https://github.com/ShoQB/devops-kt3/pkgs/container/devops-kt3>
+
+- `ghcr.io/shoqb/devops-kt3:latest`
+- `ghcr.io/shoqb/devops-kt3:de3d2d9776ef29172be1ab27838b32c14f9b6025`
+
+Пакет публичный, теги `latest` и SHA подтверждены на странице Packages и через `docker manifest inspect`.
+
+![Пакет в GHCR](screenshots/05-ghcr-package.png)
+
+```bash
+docker pull ghcr.io/shoqb/devops-kt3:latest
+docker run --rm -p 3000:3000 ghcr.io/shoqb/devops-kt3:latest
+```
+
+### 3. Намеренно сломанный тест
+
+В PR #3 (<https://github.com/ShoQB/devops-kt3/pull/3>) в тесте `GET /` ожидаемый статус был изменён с `200` на `500`.
+
+- Запуск: <https://github.com/ShoQB/devops-kt3/actions/runs/51230326658> (`pull_request`)
+- `lint` — успешно (12 с).
+- `test` — ошибка: `Expected: 500`, `Received: 200` (35 с).
+- `build-and-push` — **не запускался** (skipped), так как зависит от `test` через `needs`.
+
+![Упавший пайплайн: test failed, build-and-push skipped](screenshots/06-broken-test-failed-run.png)
+
+![PR #3: lint pass, test fail, build-and-push skipped](screenshots/07-broken-test-pr-checks.png)
+
+После снятия скриншотов тест исправлен обратно на `200`, а в PR добавлены этот отчёт и скриншоты.
