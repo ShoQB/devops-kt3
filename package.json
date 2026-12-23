@@ -1,0 +1,22 @@
+{
+  "name": "devops-kt3",
+  "version": "1.0.0",
+  "description": "KT3 Node.js application with CI/CD pipeline",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --runInBand",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.0",
+    "eslint": "^9.30.0",
+    "globals": "^16.3.0",
+    "jest": "^30.0.0",
+    "supertest": "^7.1.0"
+  }
+}

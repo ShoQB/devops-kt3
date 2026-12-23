@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.gitattributes
+.github
+.env
+coverage
+tests
+eslint.config.js
+README.md
+screenshots
